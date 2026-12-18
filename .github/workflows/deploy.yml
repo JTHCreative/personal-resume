@@ -32,13 +32,13 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Stamp file versions
-        # Adds the commit id to the CSS/JS links in every page so browsers fetch fresh copies after each deploy
-        run: sed -i "s/__V__/${GITHUB_SHA::7}/g" *.html
+        # Adds the commit id to the CSS/JS links in every page (archive included) so browsers fetch fresh copies after each deploy
+        run: find . -name '*.html' -not -path './node_modules/*' -exec sed -i "s/__V__/${GITHUB_SHA::7}/g" {} +
 
       - name: Package the site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .   # plain HTML/CSS/JS, no build step needed
+          path: .   # plain HTML/CSS/JS, no build step needed (the AI endpoint in functions/ only runs on Cloudflare Pages)
 
       - name: Publish
         id: deployment

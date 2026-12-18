@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+# Local secrets for `npm run dev` (ANTHROPIC_API_KEY=...). Never commit this.
+.dev.vars

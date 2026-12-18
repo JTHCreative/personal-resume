@@ -1,62 +1,78 @@
 # Justin Hui — personal site
 
-A portfolio and resume. The first page is a path selector with three doors, each leading
-to its own design concept:
+A one-page portfolio. A cartoon avatar climbs into a white circle, and below him an
+**"Ask me anything!"** bar answers visitors' questions with Claude, speaking as Justin and
+using only the facts written on the page. Five menu icons open the written sections
+(Who I am, How I work, Where I've been, What I use, How to get in touch); "Where I've been"
+is a scrolling career timeline.
 
-1. **Design philosophy** (`philosophy.html`): a light "sketchbook" page with live demos of
-   Observe, Reduce and Improve, plus the techniques I use
-2. **Design gallery** (`gallery.html`): a dark "multiviewer" (control-room monitor wall);
-   pick a project from the scrolling rail of monitors and page through its problem,
-   philosophy and solution in the big programme window
-3. **Design journey** (`index.html`, scroll down): the scrolling career timeline
-
-Plain HTML, CSS and JavaScript: no build step and no dependencies.
+The previous site (path selector, Design philosophy, Design gallery and timeline) is kept
+in [`archive/v1/`](archive/v1/) and still works at `/archive/v1/`.
 
 ## Files
 
-- `data.js` — **the timeline content**: one entry per stop with its projects, the
-  "interfaces in production" labels, tool kit items and case studies collected there
-- `index.html` — path selector, then the timeline stage, sidebar, credentials and contact
-  (link to `index.html#journey` to start straight at the first milestone)
-- `philosophy.html` / `.css` / `.js` — the Design philosophy page and its demos
-- `gallery.html` / `.css` / `.js` — the Design gallery; it shows every case in `data.js` that
-  has an `id` (`gallery.html#proc-control` opens that project directly)
-- `common.js` — fills in name, photo and contact links on the two new pages
-- `styles.css` — design tokens and layout (colours and type taken from the mockup)
-- `script.js` — scroll-driven timeline, collecting animations, drawer and case study viewer
-- `assets/img/` — UI example screenshots
+- `index.html` — the page: menu, avatar drawing (inline SVG), ask bar, and the
+  **written content** in five `<template id="t-...">` sections at the bottom
+- `css/site.css` — all styles, in page order
+- `js/site.js` — avatar animation, menu/panel, timeline and the ask bar
+- `js/face-data.js` — generated outline points for the avatar's head turn (don't edit by hand)
+- `functions/api/ask.js` — the AI endpoint (server code, runs on Cloudflare Pages)
+- `archive/v1/` — the old site
+
+## How the AI works
+
+Think of `functions/api/ask.js` as a receptionist between the page and Claude. The page
+hands it only the visitor's question (and the last few turns, for follow-ups). The
+receptionist adds the secret API key and the instructions, asks Claude, and passes the
+answer back word by word. The key never reaches the visitor's browser.
+
+- **What it knows:** the text inside the `<template>` sections of `index.html`, plus the
+  `EXTRA` line in `ask.js`. Edit the page and the AI's facts change with it.
+- **How it should answer:** the `RULES` text in `ask.js` (first person, two to four
+  sentences, never invent facts, point to email when unsure).
+- **Model:** `claude-opus-5-5` at `effort: 'low'` (quick, cheaper chat answers), capped at
+  2,000 output tokens per answer. If Claude declines a question, the API retries on a
+  fallback model automatically (`fallbacks: 'default'`).
+- **Question limit:** each visitor can ask 20 questions an hour (`QUESTIONS_PER_HOUR` in
+  `ask.js`). The counts live in a Cloudflare KV store called `personal-resume-question-limits`,
+  connected as `LIMITS` in `wrangler.toml`. Visitors are counted by a scrambled (hashed) form
+  of their IP address, and old counts delete themselves after two hours. Each question is one
+  write to the store; Cloudflare's free plan allows 1,000 writes a day.
+- **No AI available** (no key set, or the site is on GitHub Pages): the page opens the
+  closest written section instead, so visitors always get an answer.
+
+## Publish with Cloudflare Pages (AI on)
+
+1. Connect the repo in Cloudflare Pages. Build command `exit 0`, output directory `/`.
+   Pages installs `package.json` dependencies and builds `functions/` automatically.
+2. **Settings → Variables and Secrets** → add a **secret** named `ANTHROPIC_API_KEY`
+   (create a key at console.anthropic.com → API keys). Redeploy.
+3. Recommended: set a monthly spend limit in the Anthropic Console. The per-visitor
+   question limit stops one person from asking too much, and the spend limit caps the total.
+
+`wrangler.toml` holds the Pages settings, and `_headers` makes browsers check for updated
+files before reusing a saved copy.
 
 ## Preview locally
+
+Without the AI (the ask bar falls back to the written sections):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+With the AI: put `ANTHROPIC_API_KEY=your-key` in a file named `.dev.vars` (git-ignored), then:
 
-## Edit the timeline
+```bash
+npm install
+```
 
-Everything the timeline shows comes from `data.js`. Add, remove or edit stops and their
-`projects`, `clients`, `tools` and `cases`; the sidebar counts and slots update automatically.
-Set `photo` to an image path to replace the initials in the photo circle.
+```bash
+npm run dev
+```
 
-Case studies with an `id` also appear in the gallery. Their `pages` list sets what the big
-window shows, in order: `problem`, `philosophy` (linked to Observe, Reduce or Improve) and
-`solution` pages, as many of each as the story needs. The format is described at the top
-of `data.js`.
+## Publish with GitHub Pages (AI off)
 
-## Publish with Cloudflare Pages
-
-Cloudflare Pages deploys from the repo with no build step (build command `exit 0`, output
-directory `/`). `_headers` tells browsers to check for updated HTML, CSS and JS before
-reusing a saved copy, so visitors see changes right away.
-
-## Publish with GitHub Pages
-
-Deployment is automated by `.github/workflows/deploy.yml`: every push to `main`
-publishes the site.
-
-One-time setup: repository **Settings → Pages → Build and deployment → Source**,
-choose **GitHub Actions**.
-
-You can also redeploy by hand from the **Actions** tab → *Deploy to GitHub Pages* → **Run workflow**.
+`.github/workflows/deploy.yml` publishes every push to `main`. GitHub Pages only serves
+static files, so the AI endpoint doesn't run there and the ask bar uses the fallback.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.

@@ -57,6 +57,48 @@ form button:hover{transform:scale(1.08)}
 #tips button{min-height:44px;border:0;background:none;padding:0;color:var(--soft);font-size:15px;cursor:pointer;transition:color .2s}
 #tips button:hover{color:#fff}
 #panel{width:min(620px,100%);margin-top:20px;font-size:17px;line-height:1.6}
+/* contact page: the pigeon is the email button. It floats and flaps; hovering makes it bigger and flap faster */
+.mailbird{display:flex;flex-direction:column;align-items:center;margin:26px 0 6px}
+.mailbird p.addr{text-align:center;color:var(--soft);font-size:15px;margin:6px 0 0}
+.pigeon{display:block;padding:8px;border-radius:24px;animation:bob 3.2s ease-in-out infinite;outline-offset:4px}
+.bird{--w:141px;display:block;width:var(--w);height:106px;background:url(../img/pigeon.webp) 0 0/1000% 100% no-repeat;animation:flap .9s steps(10) infinite;transition:transform .35s cubic-bezier(.2,1.5,.4,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.pigeon:hover .bird,.pigeon:focus-visible .bird{transform:scale(1.15);animation-duration:.42s}
+@keyframes flap{to{background-position-x:calc(var(--w) * -10)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.pigeon,.bird{animation:none}}
+html.looking,html.looking *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* What I've done: each project is an app on a home screen. Tapping one zooms its page open from the icon, like opening an app */
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:22px 10px;margin:22px 0 8px;justify-items:center}
+.app{all:unset;display:flex;flex-direction:column;align-items:center;gap:9px;width:96px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.appicon{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:22px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .35s cubic-bezier(.2,1.5,.4,1),box-shadow .3s;overflow:hidden}
+.appicon::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%);pointer-events:none}
+.appicon svg{width:40px;height:40px;position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.appicon.next{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);color:var(--soft)}
+.appicon.next::after{display:none}
+.applabel{font:500 13px/1.25 var(--sans);text-align:center;color:#fff;max-width:96px}
+.app:hover .appicon,.app:focus-visible .appicon{transform:translateY(-3px) scale(1.08);box-shadow:0 16px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.app:active .appicon{transform:scale(.94);transition-duration:.12s}
+.app:focus-visible .appicon{outline:2px solid #fff;outline-offset:3px}
+#appsheet{padding:0;border:0;background:none;max-width:none;max-height:none;width:100%;height:100%;color:#fff;overflow:hidden}
+#appsheet::backdrop{background:rgba(6,9,18,.55);backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+#appsheet.in::backdrop{opacity:1}
+.as-card{position:absolute;left:50%;top:50%;width:min(680px,calc(100% - 28px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:linear-gradient(180deg,#1d2640,#141b2e);border:1px solid rgba(255,255,255,.14);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translate(var(--fx,-50%),var(--fy,-50%)) scale(.12);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .3s;overflow:hidden}
+#appsheet.in .as-card{transform:translate(-50%,-50%) scale(1);opacity:1}
+.as-card header{display:flex;align-items:center;gap:14px;padding:18px 18px 14px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.as-card header>div{flex:1;min-width:0}
+.appicon.sm{width:46px;height:46px;border-radius:14px;flex:none}.appicon.sm svg{width:26px;height:26px}
+#as-title{font:600 20px/1.2 var(--sans);letter-spacing:-.02em;margin:0}
+#as-meta{margin:3px 0 0;color:var(--soft);font-size:14px}
+.as-x{all:unset;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);font-size:24px;line-height:1;cursor:pointer;flex:none}
+.as-x:hover{background:rgba(255,255,255,.2)}.as-x:focus-visible{outline:2px solid #fff}
+.as-body{overflow:auto;padding:18px 22px 24px;font-size:16px;line-height:1.6}
+#as-img{display:block;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.12);margin-bottom:16px}
+#as-blurb{margin:0 0 6px;font-size:17px}
+.as-step{padding:14px 0 2px;border-top:1px solid rgba(255,255,255,.1);margin-top:12px}
+.as-step b{display:block;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.as-step h3{font:600 17px/1.3 var(--sans);margin:0 0 4px}.as-step p{margin:0}
+@media(max-width:700px){nav{gap:6px;padding:18px 10px 26px}.apps{grid-template-columns:repeat(4,1fr);gap:20px 4px}.app{width:78px}.appicon{width:62px;height:62px;border-radius:18px}.appicon svg{width:34px;height:34px}.applabel{font-size:12px}} /* phones: a 4-wide home-screen row */
+@media(prefers-reduced-motion:reduce){.as-card{transition:opacity .2s}}
 #panel h2{font:600 24px/1.2 var(--sans);letter-spacing:-.02em;margin:0 0 10px}
 #panel p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 #panel ol,#panel dl{margin:0;padding:0;list-style:none}

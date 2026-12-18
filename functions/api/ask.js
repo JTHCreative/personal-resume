@@ -37,6 +37,7 @@ function pageFacts(html) {
   const out = [];
   for (const [, body] of html.matchAll(/<template id="t-[\w-]+">([\s\S]*?)<\/template>/g)) {
     const text = body
+      .replace(/<div class="apps">[\s\S]*?<\/div>(?=\s*<ul)/g, '')          // project app icons: the list after them has the words
       .replace(/<span class="yr"[^>]*>[\s\S]*?<\/span>/g, '')        // timeline year labels repeat the "when" text
       .replace(/<span class="when">([\s\S]*?)<\/span>/g, '$1. ')
       .replace(/<\/(b|span)>(?=\s*<span class="more">)/g, '. ')

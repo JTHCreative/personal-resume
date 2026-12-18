@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const VIEWS=['who-i-am','how-i-work','where-ive-been','what-i-use','get-in-touch'];
+const VIEWS=['who-i-am','how-i-work','where-ive-been','what-ive-done','what-i-use','get-in-touch'];
 
 /* ═════════ 1. ANIMATION ═════════
    pose(t) works out the whole picture for any second t of the intro,
@@ -170,10 +170,26 @@ function frame(){
   $('lamp').style.transform=`translate(${glow.x*innerWidth}px,${glow.y*innerHeight}px)`;
   requestAnimationFrame(frame);
 }
-addEventListener('pointermove',e=>{
-  const r=$('stage').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),L=Math.hypot(dx,dy)||1,k=Math.min(1,L/220);
-  aim={x:Math.max(-1,Math.min(1,dx/Math.max(260,r.width*.75))),y:dy/L*k};aimAt=performance.now()/1000;glow={x:e.clientX/innerWidth,y:e.clientY/innerHeight};
-});
+function lookAt(cx,cy){
+  const r=$('stage').getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),L=Math.hypot(dx,dy)||1,k=Math.min(1,L/220);
+  aim={x:Math.max(-1,Math.min(1,dx/Math.max(260,r.width*.75))),y:dy/L*k};aimAt=performance.now()/1000;glow={x:cx/innerWidth,y:cy/innerHeight};
+}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')lookAt(e.clientX,e.clientY)});
+// Touch: press and hold anywhere (not on a control) and the avatar looks at your finger and follows it as you drag
+{let hold=null,timer=0,eat=false;const T0=x=>x.touches[0];
+ const quit=()=>{clearTimeout(timer);if(hold&&hold.on)document.documentElement.classList.remove('looking');hold=null};
+ addEventListener('touchstart',e=>{quit();if(e.touches.length!==1||e.target.closest('a,button,input,textarea,#reel,.tl'))return;
+   const t=T0(e);hold={x:t.clientX,y:t.clientY,on:false};
+   timer=setTimeout(()=>{if(!hold)return;hold.on=true;eat=true;document.documentElement.classList.add('looking');navigator.vibrate?.(8);
+     const go=()=>{if(!hold||!hold.on)return;lookAt(hold.x,hold.y);requestAnimationFrame(go)};go()},320)},{passive:true});
+ addEventListener('touchmove',e=>{if(!hold)return;const t=T0(e);
+   if(hold.on){e.preventDefault();hold.x=t.clientX;hold.y=t.clientY}            // holding: drag steers his gaze instead of scrolling
+   else if(Math.hypot(t.clientX-hold.x,t.clientY-hold.y)>10)quit()},{passive:false});   // moved before the hold: it's a normal scroll
+ addEventListener('touchend',quit);addEventListener('touchcancel',quit);
+ addEventListener('contextmenu',e=>{if(hold&&hold.on)e.preventDefault()});
+ addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);   // a hold isn't a tap
+ addEventListener('touchstart',()=>{eat=false},{passive:true,capture:true});
+}
 const skip=()=>{start=Math.min(start,performance.now()-END*1000)};
 function replay(){greeted=false;close();if(location.hash)history.replaceState(null,'',location.pathname+location.search);start=performance.now();scrollTo(0,0)}
 $('replay').onclick=()=>still?0:replay();
@@ -219,10 +235,30 @@ async function askAI(q,onText){
   chat.push({role:'user',content:q},{role:'assistant',content:text}); return text;
 }
 /* No AI available? Point to the closest written section instead. */
-const nearest=q=>/contact|email|reach|touch|hire|call/i.test(q)?'get-in-touch':/tool|software|figma|adobe|use|stack|program/i.test(q)?'what-i-use':/how|design|process|approach|team|philosophy|bring/i.test(q)?'how-i-work':/evs|work|job|experience|where|school|degree|client|company|year/i.test(q)?'where-ive-been':'who-i-am';
+const nearest=q=>/contact|email|reach|touch|hire|call/i.test(q)?'get-in-touch':/project|portfolio|case stud|built|panel builder|proc control|config/i.test(q)?'what-ive-done':/tool|software|figma|adobe|use|stack|program/i.test(q)?'what-i-use':/how|design|process|approach|team|philosophy|bring/i.test(q)?'how-i-work':/evs|work|job|experience|where|school|degree|client|company|year/i.test(q)?'where-ive-been':'who-i-am';
 
 /* ═════════ 3. PANEL ═════════ */
 const panel=$('panel'); let turn=0;
+/* What I've done: open a project "app". Its page zooms out of the icon and shrinks back into it on close */
+const APPS={"panel-builder": {"title": "Routing panel builder", "when": "2022 to 2026", "at": "Technical Architect", "role": "Design & build · Cerebrum Designer", "blurb": "Lets operators create the layouts they want on the fly, turning a complicated multi-step process into a visual experience.", "img": "img/panel-builder.jpg", "pages": [{"k": "problem", "t": "Layouts locked behind an engineer", "x": "Changing a routing panel meant a multi-step configuration job that only an engineer could do. Operators were stuck with whatever layout they had been given, even when the show changed."}, {"k": "philosophy", "pr": "reduce", "t": "Make the job something you can see", "x": "Operators never wanted \u201cconfiguration\u201d. They wanted to put a source where their hand expects it. Reduce the job to exactly that, and the settings screens can disappear."}, {"k": "solution", "t": "A visual panel builder", "x": "Operators pick sources and destinations and place them on the panel directly, seeing the result as they go, with no settings screens in between."}, {"k": "solution", "t": "The result", "x": "Operators now create the layouts they want on the fly, without waiting for an engineer."}], "bg": "linear-gradient(150deg,#5b8cff,#2147c9)", "svg": "<rect x=\"4\" y=\"4.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\" fill-opacity=\".45\"/><rect x=\"10\" y=\"4.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"16\" y=\"4.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\" fill-opacity=\".45\"/><rect x=\"4\" y=\"10.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\" fill-opacity=\".45\"/><rect x=\"10\" y=\"10.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\" fill-opacity=\".45\"/><rect x=\"16\" y=\"10.5\" width=\"4.5\" height=\"4.5\" rx=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M6 19h12\"/>"}, "proc-control": {"title": "Proc Control", "when": "2022 to 2026", "at": "Technical Architect", "role": "UX, UI & build", "blurb": "Designed for different formats and platforms, and built from pinnable modules so each operator can assemble their own custom dashboard.", "img": "img/proc-control.jpg", "pages": [{"k": "problem", "t": "Every desk watches something different", "x": "Each operator keeps an eye on a different set of signals. A single fixed screen meant everyone scrolled past controls they never used to reach the few they needed."}, {"k": "problem", "t": "And it has to run everywhere", "x": "The same control had to work across different video formats and on different platforms, from a desk panel to a laptop. Building a separate screen for each combination would never keep up."}, {"k": "philosophy", "pr": "observe", "t": "Watch how each desk really works", "x": "Sitting with operators showed that nobody used the whole screen. Each person had their own handful of controls, so the interface should start from those, not from everything the system can do."}, {"k": "solution", "t": "Pinnable modules", "x": "I broke the interface into modules that operators pin where they want them. Everyone builds the dashboard they need from the same reliable blocks, and the layout adapts to the format and platform it runs on."}, {"k": "solution", "t": "The result", "x": "One interface that every operator can make their own, instead of a different build for each desk."}], "bg": "linear-gradient(150deg,#ffbf47,#e07a12)", "svg": "<path d=\"M6 4v16M12 4v16M18 4v16\"/><circle cx=\"6\" cy=\"14\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"8\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"12\" r=\"2.2\" fill=\"currentColor\"/>"}, "config-guide": {"title": "System configuration guide", "when": "2022 to 2026", "at": "Technical Architect", "role": "UX, UI & build", "blurb": "A configuration tool that doubles as a helper, pointing the user in the right direction and offering a hand through each step.", "img": "img/config-guide.jpg", "pages": [{"k": "problem", "t": "A long list with no starting point", "x": "Configuring the system was a long list of settings with no sense of order. New users did not know where to start, and mistakes only showed up later, on air."}, {"k": "philosophy", "pr": "improve", "t": "Fix the spots where people get stuck", "x": "Supporting the tool after launch showed the same few places tripping people up, again and again. Each support call pointed at a step the interface should explain itself."}, {"k": "solution", "t": "A guide as well as a form", "x": "The tool points to the next step, explains what each setting does in plain words, and offers a hand at the points where people used to get stuck."}, {"k": "solution", "t": "The result", "x": "Configuration that new users can complete on their own, with fewer mistakes reaching the live show."}], "bg": "linear-gradient(150deg,#3fd6b4,#0e8a78)", "svg": "<path d=\"M5 6.5l1.6 1.6L9.5 5M12 6.8h7M5 12.5l1.6 1.6 2.9-3.1M12 12.8h7M12 18.8h7\"/><circle cx=\"7\" cy=\"18.8\" r=\"1.8\"/>"}},APPSTEP={problem:'The problem',philosophy:'The principle',solution:'The solution'};
+{const dlg=$('appsheet'),card=dlg.querySelector('.as-card');let from=null;
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const fromIcon=btn=>{const r=btn.querySelector('.appicon').getBoundingClientRect();
+   card.style.setProperty('--fx',`calc(-50% + ${r.left+r.width/2-innerWidth/2}px)`);card.style.setProperty('--fy',`calc(-50% + ${r.top+r.height/2-innerHeight/2}px)`)};
+ function openApp(btn){const p=APPS[btn.dataset.id];if(!p)return;from=btn;
+   const ic=$('as-icon');ic.style.background=p.bg;ic.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.svg}</svg>`;
+   $('as-title').textContent=p.title;$('as-meta').textContent=`${p.when} · ${p.role}`;$('as-img').src=p.img;$('as-img').alt=p.title+' interface';$('as-blurb').textContent=p.blurb;
+   $('as-pages').innerHTML=p.pages.map(g=>{const res=g.t==='The result';return `<section class="as-step"><b>${res?'The result':APPSTEP[g.k]||''}</b>${res?'':`<h3>${esc(g.t)}</h3>`}<p>${esc(g.x)}</p></section>`}).join('');
+   dlg.querySelector('.as-body').scrollTop=0;
+   card.style.transition='none';fromIcon(btn);dlg.showModal();card.offsetWidth;card.style.transition='';
+   requestAnimationFrame(()=>dlg.classList.add('in'))}
+ function closeApp(){if(!dlg.open||!dlg.classList.contains('in'))return;if(from&&from.isConnected)fromIcon(from);
+   dlg.classList.remove('in');setTimeout(()=>{dlg.close();from?.focus?.()},matchMedia('(prefers-reduced-motion:reduce)').matches?200:420)}
+ panel.addEventListener('click',e=>{const b=e.target.closest('button.app');if(b)openApp(b)});
+ dlg.querySelector('.as-x').onclick=closeApp;
+ dlg.addEventListener('cancel',e=>{e.preventDefault();closeApp()});
+ dlg.addEventListener('click',e=>{if(e.target===dlg)closeApp()});
+}
 
 /* Timeline. Scroll position picks the focused milestone; every other one is
    placed, shrunk and dimmed by how many steps away it is. */

@@ -2,9 +2,11 @@
 
 A one-page portfolio. A cartoon avatar climbs into a white circle, and below him an
 **"Ask me anything!"** bar answers visitors' questions with Claude, speaking as Justin and
-using only the facts written on the page. Five menu icons open the written sections
-(Who I am, How I work, Where I've been, What I use, How to get in touch); "Where I've been"
-is a scrolling career timeline.
+using only the facts written on the page. Six menu icons open the written sections
+(Who I am, How I work, Where I've been, What I've done, What I use, How to get in touch).
+"Where I've been" is a scrolling career timeline. "What I've done" shows each project as an
+app icon that zooms open into its own page, and "How to get in touch" has a flapping pigeon
+that opens an email. On phones, pressing and holding anywhere makes the avatar follow your finger.
 
 The previous site (path selector, Design philosophy, Design gallery and timeline) is kept
 in [`archive/v1/`](archive/v1/) and still works at `/archive/v1/`.
@@ -12,9 +14,10 @@ in [`archive/v1/`](archive/v1/) and still works at `/archive/v1/`.
 ## Files
 
 - `index.html` — the page: menu, avatar drawing (inline SVG), ask bar, and the
-  **written content** in five `<template id="t-...">` sections at the bottom
+  **written content** in six `<template id="t-...">` sections at the bottom
 - `css/site.css` — all styles, in page order
-- `js/site.js` — avatar animation, menu/panel, timeline and the ask bar
+- `js/site.js` — avatar animation, menu/panel, timeline, project pages (`APPS`) and the ask bar
+- `img/` — project screenshots and the pigeon animation (10 frames side by side in one image)
 - `js/face-data.js` — generated outline points for the avatar's head turn (don't edit by hand)
 - `functions/api/ask.js` — the AI endpoint (server code, runs on Cloudflare Pages)
 - `archive/v1/` — the old site

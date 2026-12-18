@@ -33,6 +33,11 @@ answer back word by word. The key never reaches the visitor's browser.
 - **Model:** `claude-opus-5-5` at `effort: 'low'` (quick, cheaper chat answers), capped at
   2,000 output tokens per answer. If Claude declines a question, the API retries on a
   fallback model automatically (`fallbacks: 'default'`).
+- **Question limit:** each visitor can ask 20 questions an hour (`QUESTIONS_PER_HOUR` in
+  `ask.js`). The counts live in a Cloudflare KV store called `personal-resume-question-limits`,
+  connected as `LIMITS` in `wrangler.toml`. Visitors are counted by a scrambled (hashed) form
+  of their IP address, and old counts delete themselves after two hours. Each question is one
+  write to the store; Cloudflare's free plan allows 1,000 writes a day.
 - **No AI available** (no key set, or the site is on GitHub Pages): the page opens the
   closest written section instead, so visitors always get an answer.
 
@@ -42,9 +47,8 @@ answer back word by word. The key never reaches the visitor's browser.
    Pages installs `package.json` dependencies and builds `functions/` automatically.
 2. **Settings → Variables and Secrets** → add a **secret** named `ANTHROPIC_API_KEY`
    (create a key at console.anthropic.com → API keys). Redeploy.
-3. Recommended: in the Cloudflare dashboard add a **rate limiting rule** for `/api/ask`
-   (for example 10 requests per minute per visitor) and set a monthly spend limit in the
-   Anthropic Console, so a busy day can't run up the bill.
+3. Recommended: set a monthly spend limit in the Anthropic Console. The per-visitor
+   question limit stops one person from asking too much, and the spend limit caps the total.
 
 `wrangler.toml` holds the Pages settings, and `_headers` makes browsers check for updated
 files before reusing a saved copy.

@@ -4,3 +4,8 @@ name = "personal-resume"
 pages_build_output_dir = "."
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+
+# Question counter for /api/ask (per-visitor hourly limit). Created with the Cloudflare connector.
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "db3d73a769724153884b730d00a35f7a"

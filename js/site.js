@@ -301,7 +301,7 @@ async function ask(q){
     if(a===null) section(nearest(q),"The AI isn't connected in this view, so here's the closest thing I've written."); else p.textContent=a;
   }catch(err){
     if(me!==turn) return;
-    if(err?.code==='rate_limited'){thinking=false;p.textContent='Too many questions at once. Give me a minute, then try again.';}
+    if(err?.code==='rate_limited'){thinking=false;p.textContent="You've asked a lot of questions this hour. Try again later, or email me.";}
     else {await pause(t0);thinking=false;if(me!==turn)return;section(nearest(q),"I couldn't reach the AI just now, so here's the closest thing I've written.");}
   }
 }

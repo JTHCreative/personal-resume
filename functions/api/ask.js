@@ -11,6 +11,11 @@
 
   The facts come from the <template> sections of index.html, so editing the menu text
   also changes what the AI knows. Extra facts that aren't shown on the page go in EXTRA.
+
+  Question limit: each visitor may ask QUESTIONS_PER_HOUR questions an hour. Counts are kept
+  in the KV store bound as LIMITS (see wrangler.toml). Visitors are counted by a scrambled
+  (hashed) form of their IP address, so no real addresses are stored. KV takes a few seconds
+  to sync worldwide, so a fast burst can slip a couple of extra questions through.
 */
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -18,6 +23,7 @@ const MODEL = 'claude-opus-5-5';
 const MAX_QUESTION = 400;   // same as the input's maxlength
 const MAX_TURNS = 6;        // earlier turns kept for follow-up questions
 const MAX_TURN_CHARS = 2000;
+const QUESTIONS_PER_HOUR = 20;
 
 const RULES = `You answer visitors' questions on Justin Hui's portfolio site, speaking as Justin in first person ("I"). Visitors are mostly recruiters.
 Use only the facts below. If they don't cover something, say so plainly and suggest emailing me. Never invent employers, numbers, dates, projects or opinions. Don't agree to offers, salary or dates on my behalf.
@@ -68,6 +74,24 @@ function cleanHistory(history) {
   return out;
 }
 
+// Counts this visitor's question. Returns false once they are over the hourly limit.
+async function underLimit(env, request) {
+  if (!env.LIMITS) return true; // no store bound (for example a local preview without it)
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const hour = Math.floor(Date.now() / 3600000);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`question-limit:${ip}`));
+  const visitor = [...new Uint8Array(digest)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const key = `q:${visitor}:${hour}`;
+  try {
+    const used = Number(await env.LIMITS.get(key)) || 0;
+    if (used >= QUESTIONS_PER_HOUR) return false;
+    await env.LIMITS.put(key, String(used + 1), { expirationTtl: 2 * 3600 }); // old counts delete themselves
+  } catch (err) {
+    console.error('Question limit check failed', err?.message); // never block a visitor because the counter hiccupped
+  }
+  return true;
+}
+
 const text = (body, status) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
 export async function onRequestPost({ request, env }) {
@@ -81,6 +105,7 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return text('Expected JSON', 400); }
   const question = typeof body?.question === 'string' ? body.question.trim().slice(0, MAX_QUESTION) : '';
   if (!question) return text('Ask a question', 400);
+  if (!(await underLimit(env, request))) return text('Too many questions. Try again later.', 429);
 
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const stream = client.beta.messages.stream({

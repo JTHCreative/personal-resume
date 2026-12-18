@@ -1,0 +1,15 @@
+{
+  "name": "justin-hui-portfolio",
+  "private": true,
+  "description": "Justin Hui's portfolio. Static site plus one Cloudflare Pages Function (functions/api/ask.js) that answers questions with Claude.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

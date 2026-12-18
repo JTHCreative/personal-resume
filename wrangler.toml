@@ -1,0 +1,6 @@
+# Cloudflare Pages settings. The site is served from the repo root as-is (no build step);
+# functions/ holds the server code for /api/ask.
+name = "personal-resume"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]

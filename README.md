@@ -16,11 +16,27 @@ in [`archive/v1/`](archive/v1/) and still works at `/archive/v1/`.
 - `index.html` — the page: menu, avatar drawing (inline SVG), ask bar, and the
   **written content** in six `<template id="t-...">` sections at the bottom
 - `css/site.css` — all styles, in page order
-- `js/site.js` — avatar animation, menu/panel, timeline, project pages (`APPS`) and the ask bar
+- `js/site.js` — menu, answer panel, ask bar and the rotating job titles
+- `js/avatar.js` — the avatar: intro, head turn, moods, speech bubble, following the pointer
+- `js/timeline.js` — the "Where I've been" timeline
+- `js/projects.js` — opens a project page; its **words and icons** are in `js/projects-data.js`
+- `js/ask-ai.js` — sends a question to the AI, and picks the closest section when there is no AI
+- `js/shared.js` — small helpers, and how the page tells the avatar to talk or think
 - `img/` — project screenshots and the pigeon animation (10 frames side by side in one image)
 - `js/face-data.js` — generated outline points for the avatar's head turn (don't edit by hand)
 - `functions/api/ask.js` — the AI endpoint (server code, runs on Cloudflare Pages)
 - `archive/v1/` — the old site
+
+`site.js` and `avatar.js` load separately, so if the avatar breaks the menu and ask bar still
+work. Keep `?v=__V__` on every script link and `import`: the deploy swaps it for the commit id.
+
+## How the avatar saves power
+
+Like a car, he has three gears. **Busy** (talking, thinking, turning his head, following a
+pointer) draws on every screen refresh. **Idle** draws about 30 times a second. **Resting** stops
+drawing after 20 seconds without a touch, mouse move or key press, or when he is scrolled out of
+view; the next one wakes him. Change `REST_AFTER` in `js/avatar.js` to retime it. Type
+`intro.gear()` in the browser console to see which gear he is in.
 
 ## How the AI works
 

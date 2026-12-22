@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Spectral:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/site.css?v=__V__">
+<link rel="modulepreload" href="js/shared.js?v=__V__"><link rel="modulepreload" href="js/face-data.js?v=__V__">
 </head>
 <body>
 
@@ -59,7 +60,7 @@
       </g>
       <g id="head">
         <path id="m-sil" fill="#27190e"/><clipPath id="skinClip"><path id="m-clip"/></clipPath><path id="m-skin" fill="#fec58d"/>
-        <clipPath id="silClip"><path id="m-silc"/></clipPath><path id="m-join" fill="#fec58d" stroke="#fec58d" stroke-width="5" stroke-linejoin="round"/>
+        <path id="m-join" fill="#fec58d" stroke="#fec58d" stroke-width="5" stroke-linejoin="round"/>
         <g clip-path="url(#skinClip)"><path id="f-l2" fill="url(#gl2)"/><path id="f-l1" fill="url(#gl1)"/><path id="f-r2" fill="url(#gr2)"/><path id="f-r1" fill="url(#gr1)"/></g>
         <path id="m-hl" fill="#3b3533"/><g fill="#e07a3c"><path id="m-dl"/><path id="m-dr"/></g>
         <path id="m-nose" fill="#e07a3c"/>
@@ -84,14 +85,14 @@
 </svg></div>
 <h1 id="hi"><span class="nm">Justin Hui</span><span class="star" aria-hidden="true">★</span><span class="role" id="roles"><span class="cur">Interface Designer</span><span>Broadcast Control Systems</span><span>AI Workflow Consultant</span></span></h1>
 
-<!-- ───────── Ask bar + answers ───────── -->
-<form id="ask" autocomplete="off"><input id="q" aria-label="Ask Justin's AI a question" placeholder="Ask me anything!" maxlength="400" enterkeyhint="send"><button aria-label="Ask"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.500 9.500 10 4l5.500 5.500"/></svg></button></form>
+<!-- ───────── Ask bar + answers (onsubmit stops Enter reloading the page if a script fails to load) ───────── -->
+<form id="ask" autocomplete="off" onsubmit="return false"><input id="q" aria-label="Ask Justin's AI a question" placeholder="Ask me anything!" maxlength="400" enterkeyhint="send"><button aria-label="Ask"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.500 9.500 10 4l5.500 5.500"/></svg></button></form>
 <div id="tips"><button type="button">What do you do at EVS?</button><button type="button">How do you design for non-experts?</button><button type="button">What would you bring to a UX team?</button></div>
 <section id="panel" aria-live="polite" hidden></section>
 </main>
 <footer><span>Answers are written by AI from my résumé.</span><button type="button" id="replay">Replay intro</button></footer>
 
-<!-- Project page for "What I've done": filled in by js/site.js when an app icon is tapped -->
+<!-- Project page for "What I've done": filled in by js/projects.js when an app icon is tapped -->
 <dialog id="appsheet" aria-labelledby="as-title"><div class="as-card"><header><span class="appicon sm" id="as-icon"></span><div><h2 id="as-title"></h2><p id="as-meta"></p></div><button type="button" class="as-x" aria-label="Close">×</button></header><div class="as-body"><img id="as-img" alt=""><p id="as-blurb"></p><div id="as-pages"></div></div></div></dialog>
 
 <!-- Written menu content. The AI reads these same words, so there is one place to edit. -->
@@ -117,7 +118,8 @@
 <template id="t-what-i-use"><h2>What I use</h2><p>The tools I design, build and support interfaces with.</p><ol class="tools"><li><span>Interface design</span><div class="chips"><i>Cerebrum Designer</i><i>DYVI</i><i>Hardware control panels</i><i>Panel prototyping</i><i>Workflow mapping</i></div></li><li><span>Creative</span><div class="chips"><i>Figma</i><i>Photoshop</i><i>After Effects</i><i>Premiere Pro</i></div></li><li><span>Broadcast systems</span><div class="chips"><i>Cerebrum</i><i>DYVI</i><i>Neuron</i><i>IP Director</i><i>LSM / XT-VIA</i></div></li><li><span>Planning and teamwork</span><div class="chips"><i>Git</i><i>Bitbucket</i><i>Jira</i><i>Visio</i><i>Microsoft D365</i></div></li></ol></template>
 <template id="t-get-in-touch"><h2>How to get in touch</h2><p>Tell me what you're building and who it's for. I'd love to hear about it.</p><div class="mailbird"><a class="pigeon" href="mailto:justin.t.hui@gmail.com" aria-label="Email Justin at justin.t.hui@gmail.com"><span class="bird"></span></a><p class="addr">Tap the pigeon to email me<br><a href="mailto:justin.t.hui@gmail.com">justin.t.hui@gmail.com</a></p></div></template>
 
-<script src="js/face-data.js?v=__V__"></script>
-<script src="js/site.js?v=__V__"></script>
+<!-- Two independent scripts: if the avatar fails, the menu and ask bar still work -->
+<script type="module" async src="js/avatar.js?v=__V__"></script>
+<script type="module" async src="js/site.js?v=__V__"></script>
 </body>
 </html>

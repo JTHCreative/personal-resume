@@ -31,14 +31,18 @@ jobs:
       - name: Set up Pages
         uses: actions/configure-pages@v5
 
+      - name: Collect the site files
+        # Only what visitors need; the server code, settings and README stay out
+        run: mkdir _site && cp -r index.html css js img archive _site/
+
       - name: Stamp file versions
-        # Adds the commit id to the CSS/JS links in every page (archive included) so browsers fetch fresh copies after each deploy
-        run: find . -name '*.html' -not -path './node_modules/*' -exec sed -i "s/__V__/${GITHUB_SHA::7}/g" {} +
+        # Adds the commit id to the CSS/JS links in every page and script (archive included) so browsers fetch fresh copies after each deploy
+        run: find _site \( -name '*.html' -o -name '*.js' \) -exec sed -i "s/__V__/${GITHUB_SHA::7}/g" {} +
 
       - name: Package the site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .   # plain HTML/CSS/JS, no build step needed (the AI endpoint in functions/ only runs on Cloudflare Pages)
+          path: _site   # plain HTML/CSS/JS, no build step needed (the AI endpoint in functions/ only runs on Cloudflare Pages)
 
       - name: Publish
         id: deployment
